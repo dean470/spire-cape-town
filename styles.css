@@ -675,3 +675,75 @@ a.ast:hover { text-decoration: underline; }
   .framed .img-tag { left: 38px; }
   .hero-tag { right: 10px; bottom: 10px; }
 }
+
+/* Live availability from the price feed: sold apartments are greyed everywhere */
+.price-table tr.sold td { color: var(--muted); }
+.price-table tr.sold td.price { font-family: var(--sans); font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.price-table tr.sold .sw { opacity: .35; }
+.u.sold { --c: #c9c6c1; opacity: .55; }
+.u.sold.sel { fill: var(--red); opacity: .6; }
+.chip.sold:not([aria-pressed="true"]) { color: var(--muted); text-decoration: line-through; }
+.ex-u.sold.on { fill: rgba(120,120,120,.18); }
+#liveNote { display: block; margin-top: 6px; font-size: .9rem; color: var(--muted); }
+
+/* Register-your-interest form from Go HighLevel (same form as signatura.biz/spire) */
+#enquire .contact-card { margin: 28px 0; }
+.ghl-form { background: var(--white); border: 1px solid var(--line); padding: clamp(14px, 2vw, 24px); min-height: 520px; }
+.ghl-form iframe { display: block; min-height: 480px; }
+.ghl-form .contact-ref { margin: 0 0 12px; }
+
+/* Built-in 360° viewer */
+.view-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none; visibility: hidden; }
+.view-frame canvas:active { cursor: grabbing; }
+.view-frame.live canvas { visibility: visible; }
+.view-frame.loading::after { content: "Loading view…"; position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: .8rem; letter-spacing: .08em; color: #fff; background: rgba(0,0,0,.55); padding: 6px 12px; }
+.view-frame:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; border: 0; }
+.view-compass { position: absolute; left: 0; right: 0; top: 0; height: 34px; pointer-events: none; background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,0)); display: none; }
+.view-frame.live .view-compass { display: block; }
+.vc-tick { position: absolute; top: 4px; transform: translateX(-50%); font-size: .66rem; letter-spacing: .1em; color: rgba(255,255,255,.75); }
+.vc-tick::before { content: ""; display: block; width: 1px; height: 6px; margin: 0 auto 2px; background: rgba(255,255,255,.6); }
+.vc-tick.major { color: #fff; font-weight: 600; }
+.vc-unit { position: absolute; top: 4px; transform: translateX(-50%); font-size: .66rem; font-weight: 600; color: #fff; background: var(--red); padding: 2px 6px; }
+.vc-read { position: absolute; right: 10px; top: 40px; font-size: .7rem; color: #fff; background: rgba(0,0,0,.5); padding: 3px 8px; }
+.view-failed { display: none; position: absolute; inset: auto 16px 16px; color: #fff; font-size: .9rem; }
+.view-frame.failed .view-failed { display: block; }
+.view-caption { margin: 12px 0 0; font-size: .9rem; color: #cfc7c8; }
+.view-caption .row-link { margin-left: 8px; }
+.view-head .arrow-link { background: none; border: 0; cursor: pointer; font: inherit; color: inherit; padding: 0; }
+
+/* Welcome lift: "Welcome to the top", then the doors slide open */
+html.lift-on, html.lift-on body { overflow: hidden; }
+.lift { position: fixed; inset: 0; z-index: 9999; cursor: pointer; }
+.lift-door { position: absolute; top: 0; bottom: 0; width: 50.2%;
+  background: linear-gradient(90deg, #2a2526 0%, #3b3536 18%, #2b2627 40%, #403a3b 62%, #2a2526 100%);
+  transition: transform 1.25s cubic-bezier(.7, 0, .25, 1); }
+.lift-door::after { content: ""; position: absolute; inset: 0; opacity: .5;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+.lift-left { left: 0; box-shadow: inset -1px 0 0 rgba(0,0,0,.6); }
+.lift-right { right: 0; box-shadow: inset 1px 0 0 rgba(255,255,255,.08); }
+.lift-left::before, .lift-right::before { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; background: var(--red); z-index: 1; }
+.lift-left::before { right: 0; } .lift-right::before { left: 0; }
+.lift-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; color: #fff;
+  transition: opacity .35s ease; width: min(90vw, 560px); pointer-events: none; z-index: 2; }
+.lift-display { display: inline-flex; align-items: center; gap: 14px; padding: 10px 22px; background: #120d0e;
+  border: 1px solid rgba(255,255,255,.12); font-family: var(--blair); color: #ff4e5f; text-shadow: 0 0 10px rgba(255,60,80,.7);
+  font-size: 1.7rem; letter-spacing: .08em; min-width: 120px; justify-content: center; margin-bottom: 30px; }
+.lift-arrow { font-size: .9rem; animation: lift-blink .5s steps(2) infinite; }
+.lift.arrived .lift-arrow { animation: none; opacity: 0; }
+.lift-floor { min-width: 2ch; text-align: left; }
+.lift-welcome { font-family: var(--serif); font-weight: 300; font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: 1.05; margin: 0 0 26px;
+  opacity: 0; transform: translateY(10px); animation: lift-in .9s .25s ease forwards; }
+.lift-logo { width: 150px; opacity: 0; animation: lift-in .9s .6s ease forwards; }
+.lift-skip { position: absolute; right: 22px; bottom: 22px; background: none; border: 0; color: rgba(255,255,255,.55);
+  font-family: var(--blair); font-size: .58rem; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+.lift.open { pointer-events: none; }
+.lift.open .lift-panel, .lift.open .lift-skip { opacity: 0; }
+.lift.open .lift-left { transform: translateX(-101%); }
+.lift.open .lift-right { transform: translateX(101%); }
+@keyframes lift-in { to { opacity: 1; transform: none; } }
+@keyframes lift-blink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) {
+  .lift-door { transition: none; } .lift.open { opacity: 0; transition: opacity .4s; }
+  .lift-welcome, .lift-logo { animation: none; opacity: 1; transform: none; }
+}
+.lift-panel { padding: 48px 0; background: radial-gradient(closest-side, rgba(43,38,39,1) 60%, rgba(43,38,39,0)); }

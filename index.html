@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spire by Signatura</title>
-<meta name="description" content="Spire by Signatura: 73 studio, one-bedroom and two-bedroom apartments on the corner of Plein and Spin Streets, Cape Town CBD. From R1,45 million, inside the Urban Development Zone.">
+<meta name="description" content="Spire by Signatura: 73 studio, one-bedroom and two-bedroom apartments on the corner of Plein and Spin Streets, Cape Town CBD. From R1,6 million, inside the Urban Development Zone.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spire by Signatura">
-<meta property="og:title" content="Spire by Signatura | Apartments from R1,45 million">
+<meta property="og:title" content="Spire by Signatura | Apartments from R1,6 million">
 <meta property="og:description" content="73 studio, one-bedroom and two-bedroom apartments on the corner of Plein and Spin Streets, Cape Town CBD. Floor plans, price list and tax advantages.">
 <meta property="og:url" content="https://dean470.github.io/spire-cape-town/">
 <meta property="og:image" content="https://dean470.github.io/spire-cape-town/assets/og-image.jpg">
@@ -19,9 +19,49 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261212c">
 </head>
 <body class="home">
+
+<!-- Welcome: "Welcome to the top", lift doors that open onto the site. Once per visit; skipped for reduced motion. -->
+<div class="lift" id="lift" aria-hidden="true">
+  <div class="lift-door lift-left"></div>
+  <div class="lift-door lift-right"></div>
+  <div class="lift-panel">
+    <div class="lift-display"><span class="lift-arrow">&#9650;</span><span class="lift-floor" id="liftFloor">G</span></div>
+    <p class="lift-welcome">Welcome to the top</p>
+    <img class="lift-logo" src="assets/spire-logo-white.png" alt="">
+  </div>
+  <button class="lift-skip" type="button" id="liftSkip" tabindex="-1">Skip</button>
+</div>
+<script>
+(function () {
+  var lift = document.getElementById("lift");
+  var seen = false;
+  try { seen = sessionStorage.getItem("spireLift") === "1"; sessionStorage.setItem("spireLift", "1"); } catch (e) {}
+  if (seen || /[?&]nolift\b/.test(location.search)) { lift.parentNode.removeChild(lift); return; }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var floorEl = document.getElementById("liftFloor"), f = 0, timer, done = false;
+  document.documentElement.classList.add("lift-on");
+  function open() {
+    if (done) return; done = true; clearInterval(timer);
+    floorEl.textContent = "18";
+    lift.classList.add("open");
+    document.documentElement.classList.remove("lift-on");
+    setTimeout(function () { if (lift.parentNode) lift.parentNode.removeChild(lift); }, 1400);
+  }
+  if (reduce) { setTimeout(open, 600); }
+  else {
+    timer = setInterval(function () {
+      f++; floorEl.textContent = f;
+      if (f >= 18) { clearInterval(timer); lift.classList.add("arrived"); setTimeout(open, 1000); }
+    }, 90);
+  }
+  lift.addEventListener("click", open);
+  document.addEventListener("keydown", function k(e) { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") { open(); document.removeEventListener("keydown", k); } });
+  setTimeout(open, 5000);   // never hold the page longer than this
+})();
+</script>
 
 <a class="skip" href="#overview">Skip to content</a>
 
@@ -303,17 +343,20 @@
   <div class="wrap">
     <p class="label">Floor views</p>
     <h2>The view from every floor</h2>
-    <p class="intro">Each panorama was taken by drone at the height of that floor, on the corner of Plein and Spin. Choose a floor, then drag the view to look around.</p>
+    <p class="intro">Each panorama was taken by drone at the height of that floor, on the corner of Plein and Spin. Choose a floor, or choose an apartment on the plan below and the view turns to face its windows.</p>
     <p class="picker-label">Floor</p>
     <div class="floor-picker view-picker" id="viewPicker" role="tablist" aria-label="Floor views"></div>
     <div class="view-head">
       <h3 id="viewTitle"></h3>
-      <a class="arrow-link" id="viewOpen" href="#" target="_blank" rel="noopener">Open full screen</a>
+      <button class="arrow-link" id="viewFull" type="button">Full screen</button>
     </div>
     <div class="view-frame" id="viewFrame">
-      <iframe title="360° view from the selected floor" allow="fullscreen; gyroscope; accelerometer" allowfullscreen></iframe>
+      <canvas id="viewCanvas" tabindex="0" aria-label="360° view from the selected floor. Drag or use the arrow keys to look around."></canvas>
+      <div class="view-compass" id="viewCompass" aria-hidden="true"></div>
       <button class="btn view-start" type="button">Load the 360° view</button>
+      <p class="view-failed">The 360° view could not load on this device. <a id="viewTour" href="https://tour.panoee.net/6a392069630a1a65eb77bd73/" target="_blank" rel="noopener">Open the drone tour</a></p>
     </div>
+    <p class="view-caption" id="viewCaption"></p>
     <div class="view-plan">
       <div class="view-plan-head">
         <h3 id="viewPlanTitle">Floor plan</h3>
@@ -329,9 +372,9 @@
         <img id="viewPlanImage" alt="">
         <svg class="plan-labels" id="viewPlanLabels" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
       </div>
-      <p class="view-plan-hint">Select an apartment on the plan to see its layout and price.</p>
+      <p class="view-plan-hint">Select an apartment to turn the view to face its windows.</p>
     </div>
-    <p class="note">360° drone panoramas taken at each floor's height on the site, before construction. Views are indicative: what you see from an apartment depends on its position on the floor, and neighbouring buildings may change.</p>
+    <p class="note">360° drone panoramas taken at each floor's height on the site, before construction, aligned to true north. Each apartment's view opens facing its main windows, but the drone stood at one point on the floor, so views are indicative and neighbouring buildings may change.</p>
   </div>
 </section>
 
@@ -339,7 +382,7 @@
   <div class="wrap">
     <p class="label">Price list</p>
     <h2>Apartments and prices</h2>
-    <p class="intro">Prices include VAT, so no transfer duty is payable. Select an apartment to see its layout.</p>
+    <p class="intro">Prices include VAT, so no transfer duty is payable. Select an apartment to see its layout. <span id="liveNote"></span></p>
     <div class="controls">
       <label>Apartment type
         <select id="fType">
@@ -352,6 +395,12 @@
       </label>
       <label>Floor
         <select id="fFloor"><option value="All">All floors</option></select>
+      </label>
+      <label>Show
+        <select id="fAvail">
+          <option value="all">All apartments</option>
+          <option value="available">Available only</option>
+        </select>
       </label>
       <label>Sort by
         <select id="fSort">
@@ -513,7 +562,7 @@
         <h3>Buying</h3>
         <details class="faq-item">
           <summary>What do apartments cost?</summary>
-          <div class="faq-a"><p>Prices start from <span data-faq-from>R1,45 million</span>, including VAT. Every apartment's price, size and estimated levy is in the <a href="#prices">price list</a>.</p></div>
+          <div class="faq-a"><p>Prices start from <span data-faq-from>R1,625 million</span>, including VAT. Every apartment's price, size and estimated levy is in the <a href="#prices">price list</a>.</p></div>
         </details>
         <details class="faq-item">
           <summary>Is transfer duty payable?</summary>
@@ -567,17 +616,36 @@
   <div class="wrap split split-top">
     <div>
       <p class="label">Enquire</p>
-      <h2>Speak to the sales team</h2>
-      <p>Call or email Quintin Harris for availability, the sales pack and answers to any questions.</p>
+      <h2>Register your interest</h2>
+      <p>Leave your details and one of our Spire sales team will contact you with availability, the sales pack and answers to any questions.</p>
+      <div class="contact-card">
+        <dl>
+          <div><dt>Sales contact</dt><dd>Quintin Harris</dd></div>
+          <div><dt>Mobile</dt><dd><a href="tel:+27636142297">+27 63 614 2297</a></dd><button class="copy" type="button" id="copyTel" data-copy="+27 63 614 2297">Copy</button></div>
+          <div><dt>Email</dt><dd><a href="mailto:quintin@signatura.biz">quintin@signatura.biz</a></dd><button class="copy" type="button" id="copyEmail" data-copy="quintin@signatura.biz">Copy</button></div>
+        </dl>
+      </div>
       <a href="https://www.signatura.biz" target="_blank" rel="noopener" aria-label="Signatura"><img class="sig" src="assets/signatura-dark.png" alt="Signatura"></a>
     </div>
-    <div class="contact-card">
-      <dl>
-        <div><dt>Sales contact</dt><dd>Quintin Harris</dd></div>
-        <div><dt>Mobile</dt><dd><a href="tel:+27636142297">+27 63 614 2297</a></dd><button class="copy" type="button" id="copyTel" data-copy="+27 63 614 2297">Copy</button></div>
-        <div><dt>Email</dt><dd><a href="mailto:quintin@signatura.biz">quintin@signatura.biz</a></dd><button class="copy" type="button" id="copyEmail" data-copy="quintin@signatura.biz">Copy</button></div>
-      </dl>
+    <div class="ghl-form">
       <p class="contact-ref" id="enquiryRef" hidden></p>
+      <iframe
+        src="https://app.signatura.biz/widget/form/2shx9XwJxM30ZiC2ohqO"
+        style="width:100%;height:100%;border:none;border-radius:8px"
+        id="inline-2shx9XwJxM30ZiC2ohqO"
+        data-layout="{'id':'INLINE'}"
+        data-trigger-type="alwaysShow"
+        data-trigger-value=""
+        data-activation-type="alwaysActivated"
+        data-activation-value=""
+        data-deactivation-type="neverDeactivate"
+        data-deactivation-value=""
+        data-form-name="Spire - Register Your Interest"
+        data-height="434"
+        data-layout-iframe-id="inline-2shx9XwJxM30ZiC2ohqO"
+        data-form-id="2shx9XwJxM30ZiC2ohqO"
+        title="Spire - Register Your Interest"></iframe>
+      <script src="https://app.signatura.biz/js/form_embed.js"></script>
     </div>
   </div>
 </section>
@@ -615,13 +683,14 @@
   </div>
 </div>
 
-<script src="data.js"></script>
-<script src="plans.js"></script>
-<script src="explorer.js"></script>
-<script src="perch-data.js"></script>
-<script src="nav.js"></script>
-<script src="app.js"></script>
-<script src="views.js"></script>
-<script src="motion.js"></script>
+<script src="data.js?v=20261212c"></script>
+<script src="live-prices.js?v=20261212c"></script>
+<script src="plans.js?v=20261212c"></script>
+<script src="explorer.js?v=20261212c"></script>
+<script src="perch-data.js?v=20261212c"></script>
+<script src="nav.js?v=20261212c"></script>
+<script src="app.js?v=20261212c"></script>
+<script src="views.js?v=20261212c"></script>
+<script src="motion.js?v=20261212c"></script>
 </body>
 </html>

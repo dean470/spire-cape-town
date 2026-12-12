@@ -1,5 +1,8 @@
-(function () {
+// Waits for live-prices.js to fill in today's prices and availability before drawing anything.
+(window.SPIRE_LIVE || Promise.resolve()).then(function () {
   var units = window.SPIRE_UNITS || [];
+  var isSold = function (u) { return u.status === "Sold"; };
+  var available = units.filter(function (u) { return !isSold(u); });
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var rand = function (n) { return "R " + Math.round(n).toLocaleString("en-US").replace(/,/g, " "); };
@@ -10,6 +13,8 @@
   var typeLabel = { "Studio": "Studio", "1 Bed": "One bedroom", "2 Bed": "Two bedroom", "Penthouse": "Penthouse" };
   var typeClass = { "Studio": "t-studio", "1 Bed": "t-1bed", "2 Bed": "t-2bed", "Penthouse": "t-ph" };
   var swatch = function (u) { return '<i class="sw ' + typeClass[u.type] + '"></i>'; };
+  var priceOf = function (u) { return isSold(u) ? "Sold" : rand(u.price); };
+  var soldCls = function (u) { return isSold(u) ? " sold" : ""; };
   var byUnit = {};
   units.forEach(function (u) { byUnit[u.unit] = u; });
 
@@ -41,7 +46,7 @@
     if (!modal.hidden) closeModal();
     if (t.dataset.enquire) {
       var ref = $("#enquiryRef");
-      ref.textContent = "You were viewing unit " + t.dataset.enquire + ". Please mention it when you call or email.";
+      ref.textContent = "You were viewing unit " + t.dataset.enquire + ". Please mention it in the form or when you call.";
       ref.hidden = false;
       $("#enquire").scrollIntoView();
     } else {
@@ -63,17 +68,18 @@
           '<p class="um-type">' + typeLabel[u.type] + " · " + ordinal(u.floor) + " floor</p>" +
           '<h3 id="modalTitle">Unit ' + u.unit + "</h3>" +
           "<dl>" +
-            '<div class="um-price"><dt>Price incl. VAT</dt><dd>' + rand(u.price) + "</dd></div>" +
+            '<div class="um-price"><dt>Price incl. VAT</dt><dd>' + priceOf(u) + "</dd></div>" +
             "<div><dt>Internal area</dt><dd>" + u.size + " m²</dd></div>" +
             "<div><dt>" + (u.type === "Penthouse" ? "Terrace" : "Balcony") + "</dt><dd>" + (u.balcony >= 1 ? u.balcony + " m²" : "Juliet") + "</dd></div>" +
             "<div><dt>Est. levy / month</dt><dd>" + rand(u.levy) + "</dd></div>" +
             "<div><dt>Rent / month today</dt><dd>" + rand(u.rentNow) + "</dd></div>" +
             "<div><dt>Rent / month 2028</dt><dd>" + rand(u.rent2028) + "</dd></div>" +
-            '<div><dt>UDZ year 1 deduction<a class="ast" href="#udz-figure" aria-label="How the UDZ figure is worked out">*</a></dt><dd>' + rand(u.price * 0.55 * 0.2) + "</dd></div>" +
+            (isSold(u) ? "" : '<div><dt>UDZ year 1 deduction<a class="ast" href="#udz-figure" aria-label="How the UDZ figure is worked out">*</a></dt><dd>' + rand(u.price * 0.55 * 0.2) + "</dd></div>") +
           "</dl>" +
           '<p class="um-tax"><a class="ast" href="#udz-figure">* How the UDZ figure is worked out</a></p>' +
           '<button class="btn" data-enquire="' + u.unit + '">Enquire about ' + u.unit + "</button>" +
           '<button class="row-link um-show" type="button" data-show="' + u.unit + '">Show on floor plan</button>' +
+          '<button class="row-link um-show" type="button" data-view="' + u.floor + '" data-vunit="' + u.unit + '">View from this apartment</button>' +
         "</div>" +
       "</div>"
     );
@@ -90,8 +96,8 @@
     group.innerHTML = units.map(function (u) {
       var d = EX.units[u.unit];
       if (!d) return "";
-      return '<path class="ex-u" d="' + d + '" data-unit="' + u.unit + '" tabindex="0" role="button" aria-label="Unit ' + u.unit + ", " +
-        typeLabel[u.type] + ", " + ordinal(u.floor) + " floor, " + rand(u.price) + '"></path>';
+      return '<path class="ex-u' + soldCls(u) + '" d="' + d + '" data-unit="' + u.unit + '" tabindex="0" role="button" aria-label="Unit ' + u.unit + ", " +
+        typeLabel[u.type] + ", " + ordinal(u.floor) + " floor, " + priceOf(u) + '"></path>';
     }).join("");
     var perch = window.PERCH;
     function perchLine(u) {
@@ -121,7 +127,7 @@
       panel.innerHTML =
         '<p class="up-kicker">' + swatch(u) + typeLabel[u.type] + " · " + (u.unit === 1701 ? "17th and 18th floors" : ordinal(u.floor) + " floor") + "</p>" +
         "<h3>Unit " + u.unit + "</h3>" +
-        '<p class="up-price">' + rand(u.price) + "</p>" +
+        '<p class="up-price">' + priceOf(u) + "</p>" +
         '<dl class="up-stats">' +
           tile("Internal", u.size + " m²") +
           tile(u.type === "Penthouse" ? "Terrace" : "Balcony", outside ? outside + " m²" : "Juliet") +
@@ -129,12 +135,12 @@
           tile("Est. levy / month", rand(u.levy)) +
           tile("Rent today / month", rand(u.rentNow)) +
           tile("Rent 2028 / month", rand(u.rent2028)) +
-          tile('UDZ year 1<a class="ast" href="#udz-figure" aria-label="How the UDZ figure is worked out">*</a>', rand(u.price * 0.55 * 0.2)) +
+          (isSold(u) ? "" : tile('UDZ year 1<a class="ast" href="#udz-figure" aria-label="How the UDZ figure is worked out">*</a>', rand(u.price * 0.55 * 0.2))) +
         "</dl>" + perchLine(u) +
         '<div class="up-actions">' +
           '<button class="btn" type="button" data-layout="' + u.unit + '">View unit layout</button>' +
           '<button class="btn btn-line" type="button" data-show="' + u.unit + '">Show on floor plan</button>' +
-          '<button class="row-link" type="button" data-view="' + u.floor + '">View from this floor</button>' +
+          '<button class="row-link" type="button" data-view="' + u.floor + '" data-vunit="' + u.unit + '">View from this apartment</button>' +
           '<button class="row-link" type="button" data-enquire="' + u.unit + '">Enquire about this unit</button>' +
         "</div>" +
         (pinned === +n ? '<p class="ex-hint">Selected. Click another apartment to switch, or click this one again to release it.</p>' :
@@ -179,12 +185,13 @@
   $("#types").innerHTML = typeInfo.map(function (ti) {
     var xs = units.filter(function (u) { return u.type === ti.t; });
     if (!xs.length) return "";
-    var sizes = xs.map(function (u) { return u.size; }), prices = xs.map(function (u) { return u.price; });
+    var open = xs.filter(function (u) { return !isSold(u); });
+    var sizes = xs.map(function (u) { return u.size; }), prices = open.map(function (u) { return u.price; });
     return '<a class="type" href="#prices" data-filter="' + ti.t + '">' +
       '<span class="count">' + xs.length + "</span>" +
       "<h3>" + swatch({ type: ti.t }) + ti.name + "</h3><p>" + ti.blurb + "</p>" +
       "<dl><div><dt>Internal size</dt><dd>" + range(Math.min.apply(null, sizes), Math.max.apply(null, sizes), " m²") + "</dd></div>" +
-      "<div><dt>" + (xs.length > 1 ? "From" : "Price") + "</dt><dd>" + rand(Math.min.apply(null, prices)) + "</dd></div></dl>" +
+      "<div><dt>" + (!open.length ? "Availability" : open.length > 1 ? "From" : "Price") + "</dt><dd>" + (open.length ? rand(Math.min.apply(null, prices)) : "Sold out") + "</dd></div></dl>" +
       '<span class="arrow-link">' + ti.link + "</span></a>";
   }).join("");
 
@@ -216,8 +223,8 @@
       if (!s) return "";
       // The balcony or terrace is drawn as a lighter part of the same apartment and selects it too
       return (s.b ? '<path class="u u-bal ' + typeClass[u.type] + '" d="' + s.b + '" data-unit="' + u.unit + '" aria-hidden="true"></path>' : "") +
-        '<path class="u ' + typeClass[u.type] + '" d="' + s.d + '" fill-rule="evenodd" data-unit="' + u.unit +
-        '" tabindex="0" role="button" aria-label="Unit ' + u.unit + ", " + typeLabel[u.type] + ", " + rand(u.price) + '"></path>';
+        '<path class="u ' + typeClass[u.type] + soldCls(u) + '" d="' + s.d + '" fill-rule="evenodd" data-unit="' + u.unit +
+        '" tabindex="0" role="button" aria-label="Unit ' + u.unit + ", " + typeLabel[u.type] + ", " + priceOf(u) + '"></path>';
     }).join("");
     var keep = onFloor.filter(function (u) { return u.unit === +unit; })[0];
     selectUnit((keep || onFloor[0]).unit);
@@ -238,7 +245,7 @@
     panel.innerHTML =
       '<p class="up-kicker">' + swatch(u) + typeLabel[u.type] + " · " + ordinal(u.floor) + " floor</p>" +
       "<h3>Unit " + u.unit + "</h3>" +
-      '<p class="up-price">' + rand(u.price) + "</p>" +
+      '<p class="up-price">' + priceOf(u) + "</p>" +
       '<dl class="up-stats">' +
         tile("Internal", u.size + " m²") +
         tile(u.type === "Penthouse" ? "Terrace" : "Balcony", outside ? outside + " m²" : "Juliet") +
@@ -250,11 +257,11 @@
       '<div class="up-actions">' +
         '<button class="btn" type="button" data-layout="' + u.unit + '">View unit layout</button>' +
         '<button class="btn btn-line" type="button" data-enquire="' + u.unit + '">Enquire about this unit</button>' +
-        '<button class="row-link" type="button" data-view="' + current.floor + '">View from this floor</button>' +
+        '<button class="row-link" type="button" data-view="' + current.floor + '" data-vunit="' + u.unit + '">View from this apartment</button>' +
       "</div>" +
       '<p class="picker-label">On this floor</p>' +
       '<div class="up-units">' + unitsOn(current.floor).map(function (x) {
-        return '<button class="chip" type="button" data-select="' + x.unit + '" aria-pressed="' + (x.unit === u.unit) + '">' + swatch(x) + x.unit + "</button>";
+        return '<button class="chip' + soldCls(x) + '" type="button" data-select="' + x.unit + '" aria-pressed="' + (x.unit === u.unit) + '">' + swatch(x) + x.unit + "</button>";
       }).join("") + "</div>";
   }
   picker.addEventListener("click", function (e) { if (e.target.dataset.floor) showFloor(e.target.dataset.floor); });
@@ -269,6 +276,11 @@
 
   // ---------- Price list with dropdown filters
   var tbody = $("#priceTable tbody"), fType = $("#fType"), fFloor = $("#fFloor"), fSort = $("#fSort"), count = $("#resultCount");
+  var fAvail = $("#fAvail");
+  if (window.SPIRE_LIVE_AT) {
+    $("#liveNote").textContent = available.length + " of " + units.length + " apartments available, updated " +
+      window.SPIRE_LIVE_AT.toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) + ".";
+  }
   var more = $("#showMore"), expanded = false, PAGE = 10;
   var floors = units.map(function (u) { return u.floor; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
   fFloor.innerHTML += floors.map(function (fl) { return '<option value="' + fl + '">' + ordinal(fl) + " floor</option>"; }).join("");
@@ -276,9 +288,14 @@
   function renderTable() {
     var sort = fSort.value.split(":"), key = sort[0], dir = +sort[1];
     var rows = units.filter(function (u) {
-      return (fType.value === "All" || u.type === fType.value) && (fFloor.value === "All" || u.floor === +fFloor.value);
+      return (fType.value === "All" || u.type === fType.value) && (fFloor.value === "All" || u.floor === +fFloor.value) &&
+        (fAvail.value === "all" || !isSold(u));
     });
-    rows.sort(function (a, b) { return (a[key] - b[key]) * dir || a.unit - b.unit; });
+    // Sold apartments sort after available ones when sorting by price
+    rows.sort(function (a, b) {
+      if (key === "price" && isSold(a) !== isSold(b)) return isSold(a) ? 1 : -1;
+      return (a[key] - b[key]) * dir || a.unit - b.unit;
+    });
     count.textContent = "Showing " + rows.length + " of " + units.length + " apartments";
     if (!rows.length) {
       more.hidden = true;
@@ -293,22 +310,22 @@
       rows = rows.slice(0, PAGE);
     }
     tbody.innerHTML = rows.map(function (u) {
-      return '<tr data-unit="' + u.unit + '">' +
+      return '<tr data-unit="' + u.unit + '"' + (isSold(u) ? ' class="sold"' : "") + ">" +
         '<td class="unit">' + u.unit + "</td><td>" + ordinal(u.floor) + "</td><td>" + swatch(u) + typeLabel[u.type] + "</td>" +
         '<td class="num">' + u.size + '</td><td class="num">' + (u.balcony >= 1 ? u.balcony : "Juliet") + "</td>" +
-        '<td class="num price">' + rand(u.price) + '</td><td class="num">' + rand(u.levy) + "</td>" +
+        '<td class="num price">' + priceOf(u) + '</td><td class="num">' + rand(u.levy) + "</td>" +
         '<td class="num">' + rand(u.rentNow) + '</td><td class="num">' + rand(u.rent2028) + "</td>" +
         '<td class="num"><button class="row-link" aria-label="View layout of unit ' + u.unit + '">Layout</button></td></tr>';
     }).join("");
   }
-  [fType, fFloor, fSort].forEach(function (s) { s.addEventListener("change", renderTable); });
+  [fType, fFloor, fSort, fAvail].forEach(function (s) { s.addEventListener("change", renderTable); });
   more.addEventListener("click", function () {
     expanded = !expanded;
     renderTable();
     if (!expanded) $("#prices").scrollIntoView();
   });
   tbody.addEventListener("click", function (e) {
-    if (e.target.id === "resetFilters") { fType.value = "All"; fFloor.value = "All"; renderTable(); return; }
+    if (e.target.id === "resetFilters") { fType.value = "All"; fFloor.value = "All"; fAvail.value = "all"; renderTable(); return; }
     var tr = e.target.closest("tr[data-unit]");
     if (tr) openUnit(tr.dataset.unit);
   });
@@ -330,10 +347,10 @@
   }).join("");
 
   // ---------- Figures derived from the price list
-  if (units.length) {
-    var min = Math.min.apply(null, units.map(function (u) { return u.price; }));
-    $("#fromPrice").textContent = "from R" + (min / 1e6).toFixed(2).replace(/0$/, "").replace(".", ",") + " million";
-    $$("[data-faq-from]").forEach(function (el) { el.textContent = "R" + (min / 1e6).toFixed(2).replace(/0$/, "").replace(".", ",") + " million"; });
+  if (available.length) {
+    var min = Math.min.apply(null, available.map(function (u) { return u.price; }));
+    $("#fromPrice").textContent = "from R" + (min / 1e6).toFixed(3).replace(/0+$/, "").replace(".", ",") + " million";
+    $$("[data-faq-from]").forEach(function (el) { el.textContent = "R" + (min / 1e6).toFixed(3).replace(/0+$/, "").replace(".", ",") + " million"; });
     $("#exPrice").textContent = rand(min);
     $("#exCost").textContent = rand(min * 0.55);
     $("#exY1").textContent = rand(min * 0.55 * 0.2);
@@ -370,4 +387,4 @@
     });
   });
 
-})();
+});
