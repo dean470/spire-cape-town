@@ -63,17 +63,33 @@
       var price = parsePrice(r[1]);
       if (price > 100000) u.price = price;
       var st = String(r[2] || "").trim();
-      u.status = /^available$/i.test(st) ? "Available" : "Sold";
+      u.status = /^available$/i.test(st) ? "Available" : /^reserved$/i.test(st) ? "Reserved" : "Sold";
       n++;
     });
     if (n) window.SPIRE_LIVE_AT = new Date();
   }
 
   if (!FEED_URL || !window.fetch) { window.SPIRE_LIVE = Promise.resolve(); return; }
+  function load() {
+    return fetch(FEED_URL + (FEED_URL.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(apply)
+      .catch(function () {});
+  }
   var timeout = new Promise(function (resolve) { setTimeout(resolve, 4000); });
-  var load = fetch(FEED_URL, { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.text() : ""; })
-    .then(apply)
-    .catch(function () {});
-  window.SPIRE_LIVE = Promise.race([load, timeout]);
+  window.SPIRE_LIVE = Promise.race([load(), timeout]);
+
+  // Re-sync with the sales schedule every 15 minutes while the page is open, and when the visitor
+  // returns to the tab after 15 minutes or more. Listeners redraw on the "spire:prices" event.
+  var SYNC = 15 * 60 * 1000, last = Date.now();
+  function snapshot() { return units.map(function (u) { return u.unit + ":" + u.price + ":" + u.status; }).join("|"); }
+  function resync() {
+    var before = snapshot(); last = Date.now();
+    load().then(function () {
+      if (snapshot() !== before) document.dispatchEvent(new CustomEvent("spire:prices"));
+      else if (window.SPIRE_LIVE_AT) document.dispatchEvent(new CustomEvent("spire:prices"));
+    });
+  }
+  setInterval(function () { if (!document.hidden) resync(); }, SYNC);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - last >= SYNC) resync(); });
 })();

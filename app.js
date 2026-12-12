@@ -1,7 +1,9 @@
 // Waits for live-prices.js to fill in today's prices and availability before drawing anything.
 (window.SPIRE_LIVE || Promise.resolve()).then(function () {
   var units = window.SPIRE_UNITS || [];
-  var isSold = function (u) { return u.status === "Sold"; };
+  // Anything not Available (Reserved, OTP sent out, Sold) is greyed and shows "Sold" on the tower and plans.
+  // Reserved apartments are left off the price list altogether (Dean, 12 Dec 2026).
+  var isSold = function (u) { return u.status !== "Available"; };
   var available = units.filter(function (u) { return !isSold(u); });
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
@@ -58,6 +60,17 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
   function openImage(src, alt) { openModal('<img src="' + src + '" alt="' + (alt || "") + '">'); }
 
+  // Disclaimer shown with every apartment
+  function unitNote(u) {
+    var when = window.SPIRE_LIVE_AT ? " as on the sales schedule at " + window.SPIRE_LIVE_AT.toLocaleString("en-ZA", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+    return '<p class="unit-note"><strong>Unit ' + u.unit + ':</strong> ' +
+      (isSold(u) ? "This apartment is no longer available. " :
+        "Price includes VAT" + when + ", and is subject to availability and change until an offer to purchase is signed and accepted. ") +
+      "The " + u.size + " m² internal area" + (u.balcony >= 1 ? " and " + u.balcony + " m² " + (u.type === "Penthouse" ? "terrace" : "balcony") : "") +
+      " are approximate, taken from the architect's plans, and subject to the sectional title plan. The layout is not to scale and furniture is illustrative. " +
+      "The levy is an estimate, rates are extra, and rental figures are estimates, not a guarantee of income. The view from this apartment is indicative. E&amp;OE.</p>";
+  }
+
   function openUnit(n) {
     var u = byUnit[n];
     if (!u) return;
@@ -80,6 +93,7 @@
           '<button class="btn" data-enquire="' + u.unit + '">Enquire about ' + u.unit + "</button>" +
           '<button class="row-link um-show" type="button" data-show="' + u.unit + '">Show on floor plan</button>' +
           '<button class="row-link um-show" type="button" data-view="' + u.floor + '" data-vunit="' + u.unit + '">View from this apartment</button>' +
+          unitNote(u) +
         "</div>" +
       "</div>"
     );
@@ -143,6 +157,7 @@
           '<button class="row-link" type="button" data-view="' + u.floor + '" data-vunit="' + u.unit + '">View from this apartment</button>' +
           '<button class="row-link" type="button" data-enquire="' + u.unit + '">Enquire about this unit</button>' +
         "</div>" +
+        unitNote(u) +
         (pinned === +n ? '<p class="ex-hint">Selected. Click another apartment to switch, or click this one again to release it.</p>' :
           '<p class="ex-hint">Click the apartment to keep these details on screen.</p>');
     }
@@ -259,6 +274,7 @@
         '<button class="btn btn-line" type="button" data-enquire="' + u.unit + '">Enquire about this unit</button>' +
         '<button class="row-link" type="button" data-view="' + current.floor + '" data-vunit="' + u.unit + '">View from this apartment</button>' +
       "</div>" +
+      unitNote(u) +
       '<p class="picker-label">On this floor</p>' +
       '<div class="up-units">' + unitsOn(current.floor).map(function (x) {
         return '<button class="chip' + soldCls(x) + '" type="button" data-select="' + x.unit + '" aria-pressed="' + (x.unit === u.unit) + '">' + swatch(x) + x.unit + "</button>";
@@ -274,58 +290,82 @@
   $("#planEnlarge").addEventListener("click", function () { openImage(planImg.src, planImg.alt); });
   showFloor(1);
 
-  // ---------- Price list with dropdown filters
-  var tbody = $("#priceTable tbody"), fType = $("#fType"), fFloor = $("#fFloor"), fSort = $("#fSort"), count = $("#resultCount");
-  var fAvail = $("#fAvail");
-  if (window.SPIRE_LIVE_AT) {
-    $("#liveNote").textContent = available.length + " of " + units.length + " apartments available, updated " +
-      window.SPIRE_LIVE_AT.toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }) + ".";
+  // ---------- Price list (laid out like The Cliffs site): available apartments by default, type pills,
+  // floor / price / outlook filters, sold ones on request. Reserved apartments are never listed.
+  var tbody = $("#priceTable tbody"), fFloor = $("#fFloor"), fSort = $("#fSort"), count = $("#resultCount");
+  var fSold = $("#fSold"), fMax = $("#fMax"), fView = $("#fView"), pills = $("#plTypes"), fType = "All";
+  var OUTLOOK = function (u) {
+    var b = window.SPIRE_FACING ? window.SPIRE_FACING(u.unit) : 0;
+    return b >= 160 && b <= 190 ? "mountain" : b > 190 ? "spin" : b >= 110 ? "plein" : "east";
+  };
+  var OUTLOOK_NAME = { mountain: "Table Mountain", spin: "Spin Street", plein: "Plein Street", east: "East" };
+  function liveNote() {
+    var av = units.filter(function (u) { return !isSold(u); });
+    $("#plCount").textContent = av.length;
+    if (window.SPIRE_LIVE_AT) $("#liveNote").textContent = "Updated " +
+      window.SPIRE_LIVE_AT.toLocaleString("en-ZA", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
   }
+  liveNote();
   var more = $("#showMore"), expanded = false, PAGE = 10;
   var floors = units.map(function (u) { return u.floor; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
-  fFloor.innerHTML += floors.map(function (fl) { return '<option value="' + fl + '">' + ordinal(fl) + " floor</option>"; }).join("");
+  fFloor.innerHTML += '<option value="1-6">Floors 1 to 6</option><option value="7-12">Floors 7 to 12</option><option value="13-17">Floors 13 to 17</option>' +
+    floors.map(function (fl) { return '<option value="' + fl + '">' + ordinal(fl) + " floor</option>"; }).join("");
+  function floorBand(f, v) { var m = String(v).split("-"); return m.length === 2 ? f >= +m[0] && f <= +m[1] : f === +v; }
+  function setType(t) {
+    fType = t;
+    $$("button", pills).forEach(function (b) { b.classList.toggle("on", b.dataset.type === t); b.setAttribute("aria-pressed", b.dataset.type === t); });
+  }
 
   function renderTable() {
     var sort = fSort.value.split(":"), key = sort[0], dir = +sort[1];
-    var rows = units.filter(function (u) {
-      return (fType.value === "All" || u.type === fType.value) && (fFloor.value === "All" || u.floor === +fFloor.value) &&
-        (fAvail.value === "all" || !isSold(u));
+    var listed = units.filter(function (u) { return u.status !== "Reserved"; });
+    var rows = listed.filter(function (u) {
+      return (fType === "All" || u.type === fType) && (fFloor.value === "All" || floorBand(u.floor, fFloor.value)) &&
+        (fSold.checked || !isSold(u)) && (fMax.value === "All" || (!isSold(u) && u.price <= +fMax.value)) &&
+        (fView.value === "All" || OUTLOOK(u) === fView.value);
     });
-    // Sold apartments sort after available ones when sorting by price
+    var open = units.filter(function (u) { return !isSold(u); });
+    var low = open.length ? Math.min.apply(null, open.map(function (u) { return u.price; })) : 0;
     rows.sort(function (a, b) {
-      if (key === "price" && isSold(a) !== isSold(b)) return isSold(a) ? 1 : -1;
+      if (isSold(a) !== isSold(b)) return isSold(a) ? 1 : -1;      // sold ones always after available ones
       return (a[key] - b[key]) * dir || a.unit - b.unit;
     });
-    count.textContent = "Showing " + rows.length + " of " + units.length + " apartments";
+    var total = rows.length;
     if (!rows.length) {
-      more.hidden = true;
-      tbody.innerHTML = '<tr><td class="empty" colspan="8">No apartments match this selection. <button class="row-link" id="resetFilters">Show all apartments</button></td></tr>';
+      more.hidden = true; count.textContent = "";
+      tbody.innerHTML = '<tr><td class="empty" colspan="8">No apartments match this selection. <button class="row-link" id="resetFilters">Clear filters</button></td></tr>';
       return;
     }
-    var hidden = expanded ? 0 : Math.max(0, rows.length - PAGE);
-    more.hidden = rows.length <= PAGE;
-    more.textContent = hidden ? "Show all " + rows.length + " apartments" : "Show fewer";
-    if (hidden) {
-      count.textContent = "Showing " + PAGE + " of " + rows.length + " apartments";
-      rows = rows.slice(0, PAGE);
-    }
+    more.hidden = total <= PAGE;
+    more.textContent = expanded ? "Show fewer" : "Show all " + total + " apartments";
+    if (!expanded) rows = rows.slice(0, PAGE);
+    count.textContent = "Showing " + rows.length + " of " + total + (fSold.checked ? " apartments" : " available apartments");
     tbody.innerHTML = rows.map(function (u) {
-      return '<tr data-unit="' + u.unit + '"' + (isSold(u) ? ' class="sold"' : "") + ">" +
-        '<td class="unit">' + u.unit + "</td><td>" + ordinal(u.floor) + "</td><td>" + swatch(u) + typeLabel[u.type] + "</td>" +
-        '<td class="num">' + u.size + '</td><td class="num">' + (u.balcony >= 1 ? u.balcony : "Juliet") + "</td>" +
-        '<td class="num price">' + priceOf(u) + '</td><td class="num">' + rand(u.levy) + "</td>" +
-        '<td class="num">' + rand(u.rentNow) + '</td><td class="num">' + rand(u.rent2028) + "</td>" +
-        '<td class="num"><button class="row-link" aria-label="View layout of unit ' + u.unit + '">Layout</button></td></tr>';
+      var sold = isSold(u);
+      return '<tr data-unit="' + u.unit + '"' + (sold ? ' class="sold"' : "") + ">" +
+        '<td class="unit">' + u.unit + "</td>" +
+        '<td class="price">' + priceOf(u) + (!sold && u.price === low ? '<span class="lo">Lowest price</span>' : "") + "</td>" +
+        "<td>" + swatch(u) + typeLabel[u.type] + '<span class="outlook">' + OUTLOOK_NAME[OUTLOOK(u)] + "</span></td>" +
+        "<td>" + ordinal(u.floor) + "</td>" +
+        '<td class="num">' + u.size + ' m²</td><td class="num">' + (u.balcony >= 1 ? u.balcony + " m²" : "Juliet") + "</td>" +
+        '<td class="num">' + rand(u.levy) + "</td>" +
+        '<td class="acts"><button class="row-link" type="button" data-layout="' + u.unit + '">Layout</button>' +
+          (sold ? "" : '<button class="pl-enq" type="button" data-enquire="' + u.unit + '">Enquire</button>') + "</td></tr>";
     }).join("");
   }
-  [fType, fFloor, fSort, fAvail].forEach(function (s) { s.addEventListener("change", renderTable); });
+  pills.addEventListener("click", function (e) { var b = e.target.closest("button[data-type]"); if (b) { setType(b.dataset.type); expanded = false; renderTable(); } });
+  [fFloor, fSort, fSold, fMax, fView].forEach(function (s) { s.addEventListener("change", function () { expanded = false; renderTable(); }); });
+  $("#fReset").addEventListener("click", function () {
+    setType("All"); fFloor.value = fMax.value = fView.value = "All"; fSold.checked = false; fSort.value = "price:1"; expanded = false; renderTable();
+  });
   more.addEventListener("click", function () {
     expanded = !expanded;
     renderTable();
     if (!expanded) $("#prices").scrollIntoView();
   });
   tbody.addEventListener("click", function (e) {
-    if (e.target.id === "resetFilters") { fType.value = "All"; fFloor.value = "All"; fAvail.value = "all"; renderTable(); return; }
+    if (e.target.id === "resetFilters") { $("#fReset").click(); return; }
+    if (e.target.closest("button")) return;                       // Layout / Enquire handled page-wide
     var tr = e.target.closest("tr[data-unit]");
     if (tr) openUnit(tr.dataset.unit);
   });
@@ -335,8 +375,18 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest("[data-filter]");
     if (!a) return;
-    fType.value = a.dataset.filter; fFloor.value = "All";
+    setType(a.dataset.filter); fFloor.value = "All";
     renderTable();
+  });
+
+  // Every 15 minutes (and when the visitor comes back to the tab) the sales schedule is read again;
+  // if anything changed, the price list, counts and the sold shading on the tower and plans update.
+  document.addEventListener("spire:prices", function () {
+    liveNote(); renderTable();
+    $$(".ex-u, .u, .chip").forEach(function (el) {
+      var u = byUnit[el.dataset.unit || el.dataset.vunit || el.dataset.select];
+      if (u) el.classList.toggle("sold", isSold(u));
+    });
   });
 
   // ---------- Long-term rental estimates by category

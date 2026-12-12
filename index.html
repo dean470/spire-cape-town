@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spire by Signatura</title>
 <meta name="description" content="Spire by Signatura: 73 studio, one-bedroom and two-bedroom apartments on the corner of Plein and Spin Streets, Cape Town CBD. From R1,6 million, inside the Urban Development Zone.">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spire by Signatura">
 <meta property="og:title" content="Spire by Signatura | Apartments from R1,6 million">
@@ -19,9 +19,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261212c">
+<link rel="stylesheet" href="styles.css?v=20261212p">
 </head>
 <body class="home">
+<div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
 
 <!-- Welcome: "Welcome to the top", lift doors that open onto the site. Once per visit; skipped for reduced motion. -->
 <div class="lift" id="lift" aria-hidden="true">
@@ -30,7 +31,6 @@
   <div class="lift-panel">
     <div class="lift-display"><span class="lift-arrow">&#9650;</span><span class="lift-floor" id="liftFloor">G</span></div>
     <p class="lift-welcome">Welcome to the top</p>
-    <img class="lift-logo" src="assets/spire-logo-white.png" alt="">
   </div>
   <button class="lift-skip" type="button" id="liftSkip" tabindex="-1">Skip</button>
 </div>
@@ -121,7 +121,7 @@
   <div class="hero-head" id="heroHead">
     <p class="hero-kicker">Plein &amp; Spin · Cape Town CBD</p>
     <h1>The pinnacle<br>of city<br>living</h1>
-    <p class="hero-from"><span id="fromPrice">from R1,45 million</span>.</p>
+    <p class="hero-from"><span id="fromPrice">from R1,625 million</span>.</p>
   </div>
 </section>
 <section class="hero-band">
@@ -140,6 +140,7 @@
   <div><strong>18</strong><span>Storeys</span></div>
   <div><strong><small>from</small> 10%</strong><span>Deposit, no transfer duty</span></div>
   <div><strong>2028</strong><span>Estimated occupation, December</span></div>
+  <div class="fact-live" hidden><strong id="factAvail">34</strong><span>Available now, live</span></div>
 </section>
 
 <main>
@@ -155,12 +156,13 @@
         <li>Balconies or Juliet balconies to most apartments</li>
         <li>Plunge pool and roof terrace on the 17th floor</li>
         <li>Reception, lift lobby and coffee shop at street level</li>
+        <li>Building Wi-Fi by Bunny Digital</li>
         <li>Optional furniture packages and air-conditioning</li>
       </ul>
     </div>
     <figure class="framed">
-      <img src="assets/balcony.jpg" alt="View of Table Mountain from a balcony" loading="lazy"><span class="img-tag">Balcony view</span>
-      <figcaption>Table Mountain from the upper floors. Illustrative image.</figcaption>
+      <img src="assets/crown.jpg" width="1100" height="1375" alt="The upper floors of Spire, with its curved balconies and pale blue façade" loading="lazy"><span class="img-tag">Artist's impression</span>
+      <figcaption>The upper floors of Spire. Artist's impression.</figcaption>
     </figure>
   </div>
 </section>
@@ -260,10 +262,13 @@
   <div class="wrap">
     <p class="label">Gallery</p>
     <h2>The building in view</h2>
-    <div class="gallery">
-      <figure class="g-wide"><button data-full="assets/aerial-sunset.jpg"><img src="assets/aerial-sunset.jpg" alt="Aerial view of Spire in the Cape Town CBD at sunset" loading="lazy"><span class="img-tag">Aerial view</span></button><figcaption>Spire in the city skyline</figcaption></figure>
-      <figure class="g-tall"><button data-full="assets/crown.jpg"><img src="assets/crown.jpg" alt="The upper floors of Spire with curved balconies" loading="lazy"><span class="img-tag">Upper floors</span></button><figcaption>The upper floors</figcaption></figure>
-      <figure class="g-tall"><button data-full="assets/studio.jpg"><img src="assets/studio.jpg" alt="Cutaway render of a furnished studio apartment" loading="lazy"><span class="img-tag">Studio</span></button><figcaption>A furnished studio</figcaption></figure>
+    <div class="gallery gallery-6">
+      <figure><button data-full="assets/aerial.jpg"><img src="assets/aerial.jpg" alt="Aerial render of Spire in the Cape Town CBD at sunset, with Signal Hill and the harbour behind" loading="lazy"><span class="img-tag">Aerial view</span></button><figcaption>Spire on the city skyline, towards Signal Hill and the sea</figcaption></figure>
+      <figure><button data-full="assets/hero.jpg"><img src="assets/hero.jpg" alt="Spire on the corner of Plein and Spin Streets at sunset" loading="lazy"><span class="img-tag">Plein &amp; Spin</span></button><figcaption>The corner of Plein and Spin</figcaption></figure>
+      <figure><button data-full="assets/aerial-sunset.jpg"><img src="assets/aerial-sunset.jpg" alt="Aerial view of Spire in the Cape Town CBD at sunset" loading="lazy"><span class="img-tag">Drone view</span></button><figcaption>Spire beside Church Square</figcaption></figure>
+      <figure><button data-full="assets/street.jpg"><img src="assets/street.jpg" alt="Spire at street level on the corner of Plein and Spin Streets" loading="lazy"><span class="img-tag">Street level</span></button><figcaption>Arrival at street level</figcaption></figure>
+      <figure><button data-full="assets/living-double.jpg"><img src="assets/living-double.jpg" alt="A double-volume living room with tall red-framed windows facing Table Mountain" loading="lazy"><span class="img-tag">Interior</span></button><figcaption>Living with the mountain in view</figcaption></figure>
+      <figure><button data-full="assets/rooftop.jpg"><img src="assets/rooftop.jpg" alt="The rooftop plunge pool and terrace at sunset" loading="lazy"><span class="img-tag">Rooftop</span></button><figcaption>The 17th-floor plunge pool</figcaption></figure>
     </div>
     <p class="note">Images are artist's impressions and may differ from the completed building.</p>
   </div>
@@ -289,7 +294,12 @@
   </div>
   <div class="wrap">
     <div class="map-frame">
-      <iframe title="Map: Spire on the corner of Plein and Spin Streets, Cape Town" src="https://maps.google.com/maps?q=-33.9256563,18.421706&amp;z=17&amp;hl=en&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <iframe title="Map: Spire on the corner of Plein and Spin Streets, Cape Town" data-consent-src="https://maps.google.com/maps?q=-33.9256563,18.421706&amp;z=17&amp;hl=en&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen hidden></iframe>
+      <div class="map-consent" id="mapConsent">
+        <p>The map is provided by Google, which may set cookies.</p>
+        <button class="btn btn-line" type="button" data-load-map>Show the map</button>
+        <a class="row-link" href="https://maps.google.com/?q=-33.9256563,18.421706" target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
       <p class="map-tag"><strong>Spire</strong>Corner of Plein &amp; Spin Streets, Cape Town CBD</p>
     </div>
   </div>
@@ -301,6 +311,7 @@
     <h2>Four apartment types</h2>
     <p class="intro">Choose a type to see every apartment of that kind in the price list.</p>
     <div class="types" id="types"></div>
+    <p class="note">Size ranges are internal areas, approximate. "From" prices are the lowest available price on the sales schedule and change as apartments sell.</p>
   </div>
 </section>
 
@@ -336,6 +347,7 @@
         </div>
       </div>
     </div>
+    <p class="note">Floor plans are for marketing, not to scale, and may change during construction. Areas are approximate and subject to the sectional title plan. Compass bearings are indicative.</p>
   </div>
 </section>
 
@@ -380,60 +392,74 @@
 
 <section class="section" id="prices" data-group="apartments">
   <div class="wrap">
-    <p class="label">Price list</p>
-    <h2>Apartments and prices</h2>
-    <p class="intro">Prices include VAT, so no transfer duty is payable. Select an apartment to see its layout. <span id="liveNote"></span></p>
-    <div class="controls">
-      <label>Apartment type
-        <select id="fType">
-          <option value="All">All types</option>
-          <option value="Studio">Studio</option>
-          <option value="1 Bed">One bedroom</option>
-          <option value="2 Bed">Two bedroom</option>
-          <option value="Penthouse">Penthouse</option>
-        </select>
-      </label>
-      <label>Floor
-        <select id="fFloor"><option value="All">All floors</option></select>
-      </label>
-      <label>Show
-        <select id="fAvail">
-          <option value="all">All apartments</option>
-          <option value="available">Available only</option>
-        </select>
-      </label>
-      <label>Sort by
-        <select id="fSort">
-          <option value="unit:1">Unit number</option>
-          <option value="price:1">Price, low to high</option>
-          <option value="price:-1">Price, high to low</option>
-          <option value="size:-1">Size, largest first</option>
-        </select>
-      </label>
-      <p class="result-count" id="resultCount" aria-live="polite"></p>
+    <div class="pl-head">
+      <div>
+        <p class="label">Price list</p>
+        <h2 class="pl-title"><span id="plCount">34</span> apartments available</h2>
+        <p class="pl-meta">Studios, one- and two-bedroom apartments and a penthouse · Prices include VAT, no transfer duty · <span id="liveNote">Live from the sales schedule</span></p>
+      </div>
+      <p class="pl-lead">Select an apartment to see its layout, or use Enquire to send its details to our Spire sales team.</p>
     </div>
+    <div class="pl-ctrl">
+      <div class="pl-pills" id="plTypes" role="group" aria-label="Filter by apartment type">
+        <button type="button" data-type="All" class="on">All types</button>
+        <button type="button" data-type="Studio">Studio</button>
+        <button type="button" data-type="1 Bed">One bedroom</button>
+        <button type="button" data-type="2 Bed">Two bedroom</button>
+        <button type="button" data-type="Penthouse">Penthouse</button>
+      </div>
+      <div class="pl-opts">
+        <select id="fFloor" aria-label="Floor"><option value="All">All floors</option></select>
+        <select id="fMax" aria-label="Price up to">
+          <option value="All">Any price</option>
+          <option value="1800000">Up to R1,8 million</option>
+          <option value="2000000">Up to R2 million</option>
+          <option value="2250000">Up to R2,25 million</option>
+          <option value="2500000">Up to R2,5 million</option>
+          <option value="3000000">Up to R3 million</option>
+        </select>
+        <select id="fView" aria-label="Outlook">
+          <option value="All">Any outlook</option>
+          <option value="mountain">Table Mountain (south)</option>
+          <option value="spin">Spin Street (south-west)</option>
+          <option value="plein">Plein Street (south-east)</option>
+          <option value="east">East</option>
+        </select>
+        <select id="fSort" aria-label="Sort">
+          <option value="price:1">Price: low to high</option>
+          <option value="price:-1">Price: high to low</option>
+          <option value="unit:1">Unit number</option>
+          <option value="size:-1">Size: largest first</option>
+        </select>
+        <label class="pl-check"><input type="checkbox" id="fSold"> Show sold</label>
+      </div>
+    </div>
+    <p class="result-count" id="resultCount" aria-live="polite"></p>
     <div class="table-scroll">
-      <table class="price-table" id="priceTable">
+      <table class="price-table pl" id="priceTable">
         <thead>
           <tr>
             <th>Unit</th>
-            <th>Floor</th>
+            <th>Price incl. VAT</th>
             <th>Type</th>
-            <th class="num">Internal m²</th>
-            <th class="num">Balcony m²</th>
-            <th class="num">Price</th>
-            <th class="num">Est. levy / month</th>
-            <th class="num">Rent today</th>
-            <th class="num">Rent 2028</th>
-            <th><span class="sr-only">Layout</span></th>
+            <th>Floor</th>
+            <th class="num">Internal</th>
+            <th class="num">Balcony</th>
+            <th class="num">Est. levy</th>
+            <th><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
-    <div class="table-more"><button class="btn btn-line" id="showMore" type="button"></button></div>
+    <div class="pl-more">
+      <button class="btn btn-line" id="showMore" type="button"></button>
+      <a class="btn" href="#enquire">Register your interest</a>
+      <button class="row-link filter-reset" id="fReset" type="button">Clear filters</button>
+    </div>
+    <p class="pl-note">Availability changes daily and is shown live from the sales schedule; please confirm availability and price with our Spire sales team. Levies are estimated monthly amounts, excluding utilities. Rentals are estimates, not guarantees. Sizes are approximate. <a href="#disclaimer">Important information</a></p>
     <h3 class="rent-head" id="rents">Long-term rental estimates</h3>
-    <p class="intro">Estimated monthly rent for a long-term letting, by apartment type and floor: today, and projected for 2028, rounded up to the nearest R100. Each apartment's figures also appear in the price list above.</p>
+    <p class="intro">Estimated monthly rent for a long-term letting, by apartment type and floor: today, and projected for 2028, rounded up to the nearest R100. Each apartment's own figures appear when you select it in the price list.</p>
     <div class="table-scroll">
       <table class="price-table rent-table" id="rentTable">
         <thead>
@@ -554,6 +580,10 @@
           <div class="faq-a"><p>The 17th floor has a communal roof terrace with a plunge pool, facing Table Mountain and Devil's Peak. At street level there is a coffee shop and a reception.</p></div>
         </details>
         <details class="faq-item">
+          <summary>Is there Wi-Fi?</summary>
+          <div class="faq-a"><p>Yes. Wi-Fi in the building will be provided by Bunny Digital. It is not included in the levy: owners or tenants sign up with Bunny Digital directly.</p></div>
+        </details>
+        <details class="faq-item">
           <summary>Is there parking?</summary>
           <div class="faq-a"><p>There is no parking in the building. Secure parking bays at The Adderley, nearby, are available to buy as an optional extra.</p></div>
         </details>
@@ -613,40 +643,57 @@
 </section>
 
 <section class="section section-ivory" id="enquire">
-  <div class="wrap split split-top">
-    <div>
+  <div class="wrap enquire-grid">
+    <div class="enquire-main">
       <p class="label">Enquire</p>
       <h2>Register your interest</h2>
       <p>Leave your details and one of our Spire sales team will contact you with availability, the sales pack and answers to any questions.</p>
-      <div class="contact-card">
-        <dl>
-          <div><dt>Sales contact</dt><dd>Quintin Harris</dd></div>
-          <div><dt>Mobile</dt><dd><a href="tel:+27636142297">+27 63 614 2297</a></dd><button class="copy" type="button" id="copyTel" data-copy="+27 63 614 2297">Copy</button></div>
-          <div><dt>Email</dt><dd><a href="mailto:quintin@signatura.biz">quintin@signatura.biz</a></dd><button class="copy" type="button" id="copyEmail" data-copy="quintin@signatura.biz">Copy</button></div>
-        </dl>
+      <div class="ghl-form">
+        <p class="contact-ref" id="enquiryRef" hidden></p>
+        <iframe
+          src="https://app.signatura.biz/widget/form/2shx9XwJxM30ZiC2ohqO"
+          style="width:100%;height:100%;border:none;border-radius:8px"
+          id="inline-2shx9XwJxM30ZiC2ohqO"
+          data-layout="{'id':'INLINE'}"
+          data-trigger-type="alwaysShow"
+          data-trigger-value=""
+          data-activation-type="alwaysActivated"
+          data-activation-value=""
+          data-deactivation-type="neverDeactivate"
+          data-deactivation-value=""
+          data-form-name="Spire - Register Your Interest"
+          data-height="434"
+          data-layout-iframe-id="inline-2shx9XwJxM30ZiC2ohqO"
+          data-form-id="2shx9XwJxM30ZiC2ohqO"
+          title="Spire - Register Your Interest"></iframe>
+        <script src="https://app.signatura.biz/js/form_embed.js"></script>
+      </div>
+      <p class="popia-note">Your details are used only to respond to your enquiry about Spire and, if you agree, to send you news about Spire and other Signatura developments. They are stored securely in Signatura's customer system and seen only by our sales team. Under the Protection of Personal Information Act (POPIA) you may ask to see, correct or delete your information, or withdraw consent, at any time by emailing <a href="mailto:info@signatura.biz">info@signatura.biz</a>. See our <a href="https://signatura.biz/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+    </div>
+    <aside class="enquire-team">
+      <div class="contact-card team-card">
+        <p class="team-head">Our Spire sales team</p>
+        <div class="agent">
+          <p class="agent-name">Quintin Harris</p>
+          <p class="agent-line"><a href="tel:+27636142297">+27 63 614 2297</a><button class="copy" type="button" data-copy="+27 63 614 2297" aria-label="Copy Quintin's number">Copy</button></p>
+          <p class="agent-line"><a href="mailto:quintin@signatura.biz">quintin@signatura.biz</a><button class="copy" type="button" data-copy="quintin@signatura.biz" aria-label="Copy Quintin's email">Copy</button></p>
+          <a class="agent-wa" href="https://wa.me/27636142297?text=Hi%2C%20I%27m%20interested%20in%20Spire." target="_blank" rel="noopener">WhatsApp Quintin</a>
+        </div>
+        <div class="agent">
+          <p class="agent-name">Caitlin Soloman</p>
+          <p class="agent-line"><a href="tel:+27792579075">+27 79 257 9075</a><button class="copy" type="button" data-copy="+27 79 257 9075" aria-label="Copy Caitlin's number">Copy</button></p>
+          <p class="agent-line"><a href="mailto:caitlin@signatura.biz">caitlin@signatura.biz</a><button class="copy" type="button" data-copy="caitlin@signatura.biz" aria-label="Copy Caitlin's email">Copy</button></p>
+          <a class="agent-wa" href="https://wa.me/27792579075?text=Hi%2C%20I%27m%20interested%20in%20Spire." target="_blank" rel="noopener">WhatsApp Caitlin</a>
+        </div>
+        <div class="agent">
+          <p class="agent-name">Chante Geel</p>
+          <p class="agent-line"><a href="tel:+27727631441">+27 72 763 1441</a><button class="copy" type="button" data-copy="+27 72 763 1441" aria-label="Copy Chante's number">Copy</button></p>
+          <p class="agent-line"><a href="mailto:chante@signatura.biz">chante@signatura.biz</a><button class="copy" type="button" data-copy="chante@signatura.biz" aria-label="Copy Chante's email">Copy</button></p>
+          <a class="agent-wa" href="https://wa.me/27727631441?text=Hi%2C%20I%27m%20interested%20in%20Spire." target="_blank" rel="noopener">WhatsApp Chante</a>
+        </div>
       </div>
       <a href="https://www.signatura.biz" target="_blank" rel="noopener" aria-label="Signatura"><img class="sig" src="assets/signatura-dark.png" alt="Signatura"></a>
-    </div>
-    <div class="ghl-form">
-      <p class="contact-ref" id="enquiryRef" hidden></p>
-      <iframe
-        src="https://app.signatura.biz/widget/form/2shx9XwJxM30ZiC2ohqO"
-        style="width:100%;height:100%;border:none;border-radius:8px"
-        id="inline-2shx9XwJxM30ZiC2ohqO"
-        data-layout="{'id':'INLINE'}"
-        data-trigger-type="alwaysShow"
-        data-trigger-value=""
-        data-activation-type="alwaysActivated"
-        data-activation-value=""
-        data-deactivation-type="neverDeactivate"
-        data-deactivation-value=""
-        data-form-name="Spire - Register Your Interest"
-        data-height="434"
-        data-layout-iframe-id="inline-2shx9XwJxM30ZiC2ohqO"
-        data-form-id="2shx9XwJxM30ZiC2ohqO"
-        title="Spire - Register Your Interest"></iframe>
-      <script src="https://app.signatura.biz/js/form_embed.js"></script>
-    </div>
+    </aside>
   </div>
 </section>
 
@@ -658,6 +705,7 @@
     <div>
       <img class="f-spire" src="assets/spire-logo-white.png" alt="Spire">
       <p>Corner of Plein &amp; Spin Streets<br>Cape Town CBD</p>
+      <p class="f-team">Quintin Harris <a href="tel:+27636142297">063 614 2297</a><br>Caitlin Soloman <a href="tel:+27792579075">079 257 9075</a><br>Chante Geel <a href="tel:+27727631441">072 763 1441</a></p>
     </div>
     <nav aria-label="Footer">
       <a href="#overview">The building</a>
@@ -673,7 +721,18 @@
       <a href="https://www.signatura.biz" target="_blank" rel="noopener" aria-label="Signatura"><img class="f-sig" src="assets/signatura-white.png" alt="Signatura"></a>
     </div>
   </div>
-  <p class="wrap disclaimer">All images, plans, areas, prices, levies and dates on this site are indicative and may change without notice. Nothing here forms part of any offer or contract. E&amp;OE.</p>
+  <div class="wrap disclaimer" id="disclaimer">
+    <p class="disc-head">Important information</p>
+    <p><strong>Images and views.</strong> Renders, photographs and lifestyle images are artist's impressions and illustrative only; finishes, furniture, landscaping and surroundings may differ from the completed building. The views from each floor are from drone photographs taken at approximately that height and show the general outlook only; actual views depend on the apartment, window position and future development around the site.</p>
+    <p><strong>Plans and sizes.</strong> Floor plans, layouts and areas are approximate, not to scale, and subject to final council approval and the sectional title plan. Furniture shown on plans is not included unless a furniture package is bought.</p>
+    <p><strong>Prices and availability.</strong> Prices include VAT and are read from the developer's sales schedule, updated through the day. Availability can change at any time and is only confirmed once an offer to purchase has been signed and accepted. Reserved apartments are not shown.</p>
+    <p><strong>Levies, rates and rentals.</strong> Levies and rates are estimates and may change once the body corporate budget and municipal valuation are finalised. Rental figures are estimates of possible long-term rent, not a guarantee of income or occupancy. Tax figures are general examples, not tax advice; please consult your own tax adviser.</p>
+    <p><strong>Dates.</strong> Construction and occupation dates are estimates and may change.</p>
+    <p id="popia"><strong>Privacy and POPIA.</strong> Signatura processes personal information in line with the Protection of Personal Information Act 4 of 2013 (POPIA). Information you give us through this site, by form, phone, email or WhatsApp, is used to respond to your enquiry and manage a purchase, and for marketing only with your consent. It is kept only as long as needed and is not sold or shared outside Signatura except as required by law or to complete a sale (for example with conveyancers or bond originators). You may object to marketing at any time and ask to access, correct or delete your information by contacting Signatura at <a href="mailto:info@signatura.biz">info@signatura.biz</a>, +27 21 419 2808, Second Floor, 4 Liddle Street, De Waterkant, Cape Town. You may also complain to the Information Regulator (inforegulator.org.za).</p>
+    <p><strong>Cookies.</strong> This site sets no tracking cookies of its own. The Google map and the GoHighLevel enquiry form are provided by third parties, which may set their own cookies. The map loads only if you accept.</p>
+    <p>Nothing on this site forms part of an offer or contract. Errors and omissions excepted (E&amp;OE). Seller: Spire on Spin Developments (Pty) Ltd. Marketed by Signatura.</p>
+    <p class="legal-links"><a href="https://signatura.biz/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a><a href="https://signatura.biz/terms-conditions/" target="_blank" rel="noopener">Terms &amp; Conditions</a><a href="#popia">POPIA notice</a><button type="button" class="link-btn" data-cookie-settings>Cookie settings</button><span>© 2026 Signatura</span></p>
+  </div>
 </footer>
 
 <div class="modal" id="modal" hidden>
@@ -683,14 +742,17 @@
   </div>
 </div>
 
-<script src="data.js?v=20261212c"></script>
-<script src="live-prices.js?v=20261212c"></script>
-<script src="plans.js?v=20261212c"></script>
-<script src="explorer.js?v=20261212c"></script>
-<script src="perch-data.js?v=20261212c"></script>
-<script src="nav.js?v=20261212c"></script>
-<script src="app.js?v=20261212c"></script>
-<script src="views.js?v=20261212c"></script>
-<script src="motion.js?v=20261212c"></script>
+<script src="data.js?v=20261212p"></script>
+<script src="live-prices.js?v=20261212p"></script>
+<script src="plans.js?v=20261212p"></script>
+<script src="explorer.js?v=20261212p"></script>
+<script src="perch-data.js?v=20261212p"></script>
+<script src="nav.js?v=20261212p"></script>
+<script src="app.js?v=20261212p"></script>
+<script src="views.js?v=20261212p"></script>
+<script src="motion.js?v=20261212p"></script>
+<script src="epic.js?v=20261212p"></script>
+<script src="whatsapp.js?v=20261212p"></script>
+<script src="consent.js?v=20261212p"></script>
 </body>
 </html>
